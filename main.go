@@ -3,6 +3,8 @@ package main
 import (
 	"fmt"
 	"net/http"
+
+	"github.com/NegarSal/go-devops-monitoring/handlers"
 )
 
 func main() {
@@ -10,14 +12,17 @@ func main() {
 		fmt.Fprintln(w, "Welcome to TaskFlow API!")
 	})
 
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet {
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-			return
-		}
+	http.HandleFunc("/health", handlers.HealthHandler)
 
-		w.WriteHeader(http.StatusOK)
-		fmt.Fprintln(w, "OK")
+	http.HandleFunc("/tasks", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			handlers.GetTasksHandler(w, r)
+		case http.MethodPost:
+			handlers.CreateTaskHandler(w, r)
+		default:
+			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		}
 	})
 
 	fmt.Println("Server is running on port 8080")
